@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GALAXIA FONOLÓGICA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap');
+:root{
+  --p1:#9b30ff;--p2:#c77dff;--p3:#e0aaff;
+  --b1:#0a0015;--b2:#10002b;--b3:#1a0040;
+  --star:#ffffff;--cyan:#48cae4;--gold:#ffd60a;
+  --red:#ff4d6d;--green:#06d6a0;
+  --glow1:0 0 20px #9b30ff,0 0 40px #9b30ff44;
+  --glow2:0 0 30px #c77dff,0 0 60px #c77dff33;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Exo 2',sans-serif;background:var(--b1);color:#e0d4ff;min-height:100vh;overflow-x:hidden;position:relative}
+
+/* STARFIELD */
+#stars-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--dur,3s) ease-in-out infinite var(--delay,0s)}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+.nebula{position:absolute;border-radius:50%;filter:blur(60px);opacity:.18;animation:nebMove 20s ease-in-out infinite alternate}
+@keyframes nebMove{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,20px) scale(1.1)}}
+
+/* SCREENS */
+.screen{display:none;position:relative;z-index:1;min-height:100vh;padding:20px;flex-direction:column;align-items:center;justify-content:center}
+.screen.active{display:flex}
+
+/* ANIMATIONS */
+@keyframes pulse{0%,100%{text-shadow:var(--glow1)}50%{text-shadow:var(--glow2)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes overlayIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes orbit{from{transform:rotate(0deg) translateX(28px) rotate(0deg)}to{transform:rotate(360deg) translateX(28px) rotate(-360deg)}}
+@keyframes scanline{0%{top:-10%}100%{top:110%}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes warpIn{0%{opacity:0;transform:scale(3)}100%{opacity:1;transform:scale(1)}}
+
+/* CARD */
+.card{
+  background:linear-gradient(135deg,rgba(26,0,64,.95),rgba(10,0,21,.98));
+  border:1px solid var(--p1);border-radius:20px;padding:30px;width:100%;max-width:580px;
+  box-shadow:var(--glow1),inset 0 0 40px rgba(155,48,255,.06);
+  animation:slideUp .4s ease;position:relative;overflow:hidden
+}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(155,48,255,.04),transparent);border-radius:20px;pointer-events:none}
+.card-wide{max-width:960px}
+
+/* LOGO */
+.game-logo{text-align:center;margin-bottom:6px}
+.game-logo .title{font-family:'Orbitron',sans-serif;font-size:clamp(1.4rem,5vw,2.4rem);font-weight:900;color:var(--p2);animation:pulse 2.5s infinite;letter-spacing:3px}
+.game-logo .sub{font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--cyan);letter-spacing:6px;opacity:.8;margin-top:4px}
+
+/* PLANET ICON */
+.planet-wrap{position:relative;width:80px;height:80px;margin:0 auto 20px;animation:float 4s ease-in-out infinite}
+.planet{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c77dff,#3a0080);box-shadow:0 0 30px #9b30ff88,inset -10px -10px 20px rgba(0,0,0,.4);position:absolute;top:5px;left:5px}
+.planet-ring{position:absolute;width:90px;height:22px;border:3px solid rgba(199,125,255,.5);border-radius:50%;top:24px;left:-5px;transform:rotateX(70deg);box-shadow:0 0 10px rgba(199,125,255,.3)}
+.moon{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e0aaff,#6b00c4);position:absolute;top:0;left:34px;animation:orbit 3s linear infinite;box-shadow:0 0 8px #c77dff}
+
+/* INPUTS */
+.field-label{font-family:'Orbitron',sans-serif;font-size:.72rem;color:var(--p2);letter-spacing:3px;margin-bottom:8px;display:block}
+.field-input{width:100%;background:rgba(155,48,255,.08);border:1px solid var(--p1);border-radius:10px;padding:13px 16px;color:#e0d4ff;font-family:'Exo 2',sans-serif;font-size:.97rem;outline:none;transition:all .3s}
+.field-input:focus{border-color:var(--p2);box-shadow:0 0 18px rgba(155,48,255,.35);background:rgba(155,48,255,.13)}
+.field-group{margin-bottom:20px}
+
+/* BUTTONS */
+.btn{
+  display:block;width:100%;background:linear-gradient(135deg,rgba(155,48,255,.2),rgba(58,0,128,.3));
+  border:1px solid var(--p1);border-radius:12px;color:var(--p2);
+  font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:2px;
+  padding:13px 24px;cursor:pointer;transition:all .3s;text-transform:uppercase;margin-top:9px;text-align:center
+}
+.btn:hover{background:linear-gradient(135deg,rgba(155,48,255,.4),rgba(58,0,128,.5));box-shadow:var(--glow1);transform:translateY(-2px);border-color:var(--p2)}
+.btn:active{transform:translateY(0)}
+.btn.cyan{border-color:var(--cyan);color:var(--cyan);background:rgba(72,202,228,.08)}.btn.cyan:hover{box-shadow:0 0 18px var(--cyan)}
+.btn.gold{border-color:var(--gold);color:var(--gold);background:rgba(255,214,10,.08)}.btn.gold:hover{box-shadow:0 0 18px var(--gold)}
+.btn.red{border-color:var(--red);color:var(--red);background:rgba(255,77,109,.08)}.btn.red:hover{box-shadow:0 0 18px var(--red)}
+.btn.green{border-color:var(--green);color:var(--green);background:rgba(6,214,160,.08)}.btn.green:hover{box-shadow:0 0 18px var(--green)}
+.btn.sm{font-size:.68rem;padding:8px 16px;letter-spacing:1px;margin-top:10px}
+
+/* NOTICE */
+.notice{background:rgba(255,214,10,.07);border:1px solid rgba(255,214,10,.4);border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:.82rem;color:#ffe066;line-height:1.6}
+
+/* WARNING */
+.warning-card{border-color:var(--red);box-shadow:0 0 40px rgba(255,77,109,.2)}
+.warning-title{font-family:'Orbitron',sans-serif;color:var(--red);font-size:clamp(1rem,3vw,1.4rem);text-align:center;margin-bottom:14px;text-shadow:0 0 20px var(--red);animation:blink 1.5s infinite}
+.warning-body{font-size:.88rem;line-height:1.75;color:#ffb3c1;text-align:center}
+
+/* QUIZ HUD */
+#screen-quiz{justify-content:flex-start;padding-top:16px}
+.hud{width:100%;max-width:720px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.hud-label{font-family:'Orbitron',sans-serif;font-size:.75rem;color:var(--p2);letter-spacing:2px}
+.hud-score{font-family:'Orbitron',sans-serif;font-size:.78rem;color:var(--gold)}
+.timer-wrap{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;padding:7px 16px;border-radius:10px;border:1px solid var(--p1);color:var(--p2);min-width:82px;text-align:center;transition:all .4s;background:rgba(155,48,255,.1)}
+.timer-wrap.warn{border-color:var(--gold);color:var(--gold);box-shadow:0 0 14px var(--gold)}
+.timer-wrap.danger{border-color:var(--red);color:var(--red);box-shadow:0 0 20px var(--red);animation:blink .5s infinite}
+.progress-bar{width:100%;max-width:720px;height:6px;background:rgba(155,48,255,.15);border-radius:3px;margin-bottom:18px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--p1),var(--p2),var(--cyan));border-radius:3px;transition:width .5s;box-shadow:0 0 10px var(--p1)}
+
+/* QUESTION CARD */
+.q-card{width:100%;max-width:720px;background:linear-gradient(135deg,rgba(26,0,64,.95),rgba(10,0,21,.98));border:1px solid var(--p1);border-radius:18px;padding:26px;box-shadow:var(--glow1);animation:slideUp .3s ease}
+.q-tag{font-family:'Orbitron',sans-serif;font-size:.63rem;color:var(--cyan);letter-spacing:3px;margin-bottom:8px}
+.q-student{font-family:'Orbitron',sans-serif;font-size:.65rem;color:var(--p1);letter-spacing:2px;margin-bottom:12px;opacity:.7}
+.q-text{font-size:clamp(.9rem,2.3vw,1.08rem);font-weight:600;margin-bottom:22px;line-height:1.6;color:#e0d4ff}
+.options{display:flex;flex-direction:column;gap:11px}
+.option-btn{
+  background:rgba(155,48,255,.07);border:1px solid rgba(155,48,255,.3);border-radius:12px;
+  color:#c9b8ff;font-family:'Exo 2',sans-serif;font-size:clamp(.83rem,2vw,.97rem);
+  padding:13px 18px;cursor:pointer;text-align:left;transition:all .22s;
+  display:flex;align-items:center;gap:13px
+}
+.option-btn:hover:not(:disabled){border-color:var(--p2);background:rgba(155,48,255,.18);box-shadow:0 0 12px rgba(155,48,255,.3);transform:translateX(5px);color:#fff}
+.option-btn:disabled{cursor:default}
+.opt-lbl{font-family:'Orbitron',sans-serif;font-size:.7rem;color:var(--p2);min-width:26px;font-weight:700}
+
+/* OVERLAY */
+.overlay{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:overlayIn .35s ease}
+.overlay.active{display:flex}
+.ov-icon{font-size:clamp(3rem,10vw,5rem);margin-bottom:18px;animation:float 1.5s ease-in-out infinite}
+.ov-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.2rem,4vw,2rem);font-weight:900;text-align:center;margin-bottom:14px;letter-spacing:2px}
+.ov-body{font-size:clamp(.87rem,2.3vw,1rem);text-align:center;max-width:540px;line-height:1.75;margin-bottom:28px;color:#c9b8ff}
+.ov-success{background:radial-gradient(ellipse at center,#0a0030 0%,#050010 100%)}
+.ov-success .ov-title{color:var(--green);text-shadow:0 0 30px var(--green)}
+.ov-fail{background:radial-gradient(ellipse at center,#1a000a 0%,#0a0005 100%)}
+.ov-fail .ov-title{color:var(--red);text-shadow:0 0 30px var(--red)}
+.ov-motiv{background:radial-gradient(ellipse at center,#0a0020 0%,#05000f 100%)}
+.ov-motiv .ov-title{color:var(--gold);text-shadow:0 0 30px var(--gold)}
+
+/* RESULTS */
+.result-score{font-family:'Orbitron',sans-serif;font-size:clamp(3rem,10vw,5rem);font-weight:900;color:var(--p2);text-shadow:var(--glow2);margin:14px 0;animation:float 3s ease-in-out infinite}
+.result-badge{display:inline-block;padding:6px 16px;border-radius:20px;font-family:'Orbitron',sans-serif;font-size:.75rem;margin:5px 4px;border:1px solid}
+
+/* ADMIN */
+#screen-admin{justify-content:flex-start;padding-top:24px}
+.admin-title{font-family:'Orbitron',sans-serif;color:var(--cyan);font-size:1.1rem;text-align:center;margin-bottom:20px;width:100%;letter-spacing:3px}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;width:100%;max-width:960px;margin-bottom:20px}
+.admin-stat{background:rgba(72,202,228,.07);border:1px solid rgba(72,202,228,.25);border-radius:12px;padding:16px;text-align:center}
+.admin-stat .ast-val{font-family:'Orbitron',sans-serif;font-size:1.8rem;font-weight:900;color:var(--p2)}
+.admin-stat .ast-lbl{font-size:.75rem;color:#888;letter-spacing:2px;margin-top:4px}
+.student-card{background:rgba(155,48,255,.07);border:1px solid rgba(155,48,255,.25);border-radius:14px;padding:18px;margin-bottom:12px;animation:slideUp .3s ease}
+.student-card .sc-name{font-family:'Orbitron',sans-serif;font-size:.9rem;color:var(--p2);margin-bottom:12px}
+.sc-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.sc-stat{background:rgba(0,0,0,.3);border-radius:8px;padding:8px 12px;text-align:center}
+.sc-stat .sv{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700}
+.sc-stat .sl{font-size:.65rem;color:#888;margin-top:2px;letter-spacing:1px}
+.tag{display:inline-block;padding:2px 10px;border-radius:10px;font-size:.7rem;font-weight:700;border:1px solid}
+.tag.ok{color:var(--green);border-color:var(--green);background:rgba(6,214,160,.1)}
+.tag.warn{color:var(--gold);border-color:var(--gold);background:rgba(255,214,10,.1)}
+.tag.bad{color:var(--red);border-color:var(--red);background:rgba(255,77,109,.1)}
+
+/* PARTICLES */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+.particle{position:absolute;border-radius:50%;animation:particleFly 1.5s ease-out forwards}
+@keyframes particleFly{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0)}}
+</style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<div id="stars-bg"></div>
+<div class="particles" id="particles"></div>
+
+<!-- ══ HOME ══ -->
+<div class="screen active" id="screen-home">
+  <div class="game-logo">
+    <div class="title">🌌 GALAXIA FONOLÓGICA</div>
+    <div class="sub">⚡ MISIÓN DE TRANSMISIÓN LINGÜÍSTICA ⚡</div>
+  </div>
+
+  <div style="position:relative;width:90px;height:90px;margin:0 auto 22px;animation:float 4s ease-in-out infinite">
+    <div style="width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c77dff,#3a0080);box-shadow:0 0 30px #9b30ff88,inset -10px -10px 20px rgba(0,0,0,.4);position:absolute;top:9px;left:9px"></div>
+    <div style="position:absolute;width:94px;height:24px;border:3px solid rgba(199,125,255,.4);border-radius:50%;top:23px;left:-2px;transform:rotateX(70deg);box-shadow:0 0 12px rgba(199,125,255,.25)"></div>
+  </div>
+
+  <div class="card" style="max-width:520px;text-align:center">
+    <p style="font-size:.97rem;line-height:1.8;color:#c9b8ff;margin-bottom:22px">
+      Explorador/a intergaláctico/a, tu nave ha captado una <strong style="color:var(--p2)">señal lingüística desconocida</strong>. Para descifrarla y completar tu misión, deberás superar una <strong style="color:var(--gold)">prueba de fonología y fonética</strong> de 20 preguntas en 10 minutos.
+    </p>
+    <button class="btn" onclick="goTo('screen-login')">🚀 INICIAR MISIÓN</button>
+    <button class="btn sm cyan" onclick="showAdminLogin()">🔒 PANEL DE COMANDO [ORGANIZADORAS]</button>
+  </div>
+</div>
+
+<!-- ══ LOGIN ══ -->
+<div class="screen" id="screen-login">
+  <div class="game-logo">
+    <div class="title" style="font-size:clamp(1rem,3.5vw,1.6rem)">🛸 REGISTRO DE TRIPULANTE</div>
+    <div class="sub">IDENTIFICA TU SEÑAL DE ORIGEN</div>
+  </div>
+
+  <div class="card">
+    <div class="notice">
+      <span style="font-size:1.1rem">📡</span> <strong>PROTOCOLO OBLIGATORIO:</strong> Debes ingresar tu <strong>nombre y apellidos completos</strong>. El sistema galáctico no acepta apodos, códigos ni nombres incompletos. Tu identidad quedará registrada en la base de datos estelar.
+    </div>
+    <div class="field-group">
+      <label class="field-label">👤 NOMBRE COMPLETO DEL TRIPULANTE</label>
+      <input class="field-input" id="input-name" type="text" placeholder="Ej: Ana María García López" autocomplete="off"/>
+    </div>
+    <button class="btn" onclick="startWithName()">⚡ VERIFICAR IDENTIDAD Y CONTINUAR</button>
+    <button class="btn sm" style="color:#555;border-color:#333;background:transparent" onclick="goTo('screen-home')">← VOLVER</button>
+  </div>
+</div>
+
+<!-- ══ ADMIN LOGIN ══ -->
+<div class="screen" id="screen-admin-login">
+  <div class="game-logo">
+    <div class="title" style="font-size:clamp(1rem,3.5vw,1.5rem)">🔒 ACCESO AL PANEL DE COMANDO</div>
+  </div>
+  <div class="card" style="max-width:440px;border-color:var(--cyan)">
+    <div class="field-group">
+      <label class="field-label">🗝️ CONTRASEÑA DE ACCESO</label>
+      <input class="field-input" id="input-admin-pass" type="password" placeholder="••••••••••"/>
+    </div>
+    <button class="btn cyan" onclick="checkAdmin()">ACCEDER AL PANEL</button>
+    <button class="btn sm" style="color:#555;border-color:#333;background:transparent" onclick="goTo('screen-home')">← VOLVER</button>
+    <p id="admin-error" style="color:var(--red);font-size:.8rem;margin-top:12px;text-align:center;display:none">❌ Contraseña incorrecta. Inténtalo de nuevo.</p>
+  </div>
+</div>
+
+<!-- ══ WARNING ══ -->
+<div class="screen" id="screen-warning">
+  <div class="card warning-card" style="max-width:600px">
+    <div style="font-size:3rem;text-align:center;margin-bottom:14px;animation:float 2s infinite">⚠️</div>
+    <div class="warning-title">⚠️ ALERTA DEL SISTEMA GALÁCTICO ⚠️</div>
+    <div class="warning-body">
+      <p style="margin-bottom:14px">El <strong style="color:var(--red)">MONITOR ESTELAR v7.3</strong> está activo durante toda tu misión.</p>
+      <p style="margin-bottom:14px">🛸 Este sistema <strong style="color:var(--gold)">detecta automáticamente</strong> cambios de frecuencia, transmisiones externas, anomalías de comportamiento y velocidades de respuesta sospechosas.</p>
+      <p style="margin-bottom:14px">📊 Todos los datos quedan registrados en la base de datos galáctica y serán analizados por el Comando Central.</p>
+      <p style="color:var(--red);font-weight:700;font-size:.95rem">🚫 CUALQUIER INTENTO DE INTERFERENCIA INVALIDARÁ TU MISIÓN.</p>
+    </div>
+    <br>
+    <button class="btn green" onclick="startQuiz()">✅ ENTENDIDO — COMENZAR MISIÓN</button>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div class="screen" id="screen-quiz">
+  <div class="hud">
+    <div class="hud-label" id="hud-q">SEÑAL 1 / 20</div>
+    <div class="timer-wrap" id="timer">10:00</div>
+    <div class="hud-score" id="hud-score">⭐ 0 PTS</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="q-card">
+    <div class="q-student" id="q-student"></div>
+    <div class="q-tag" id="q-tag">📡 TRANSMISIÓN #1</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div class="screen" id="screen-results">
+  <div class="card" style="max-width:560px;text-align:center">
+    <div style="font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--p2);letter-spacing:3px;margin-bottom:8px">🌌 MISIÓN COMPLETADA</div>
+    <div style="font-size:.78rem;color:#666;letter-spacing:3px">PUNTOS DE ENERGÍA CÓSMICA</div>
+    <div class="result-score" id="result-score">0/20</div>
+    <div id="result-msg" style="font-size:.92rem;line-height:1.7;margin:14px 0;color:#c9b8ff"></div>
+    <div id="result-badges"></div>
+  </div>
+</div>
+
+<!-- ══ ADMIN PANEL ══ -->
+<div class="screen" id="screen-admin">
+  <div class="admin-title">🛸 PANEL DE COMANDO — BASE DE DATOS GALÁCTICA</div>
+  <div class="admin-grid" id="admin-summary"></div>
+  <div style="width:100%;max-width:960px" id="admin-students"></div>
+  <button class="btn sm cyan" style="max-width:220px;margin-top:4px" onclick="goTo('screen-home')">← SALIR DEL PANEL</button>
+</div>
+
+<!-- ══ OVERLAYS ══ -->
+<div class="overlay ov-success" id="ov-success">
+  <div class="ov-icon">🌟</div>
+  <div class="ov-title" id="ov-s-title">¡SEÑAL CORRECTA!</div>
+  <div class="ov-body" id="ov-s-body"></div>
+  <button class="btn green" style="max-width:320px" onclick="nextQuestion()">CONTINUAR MISIÓN →</button>
+</div>
+<div class="overlay ov-fail" id="ov-fail">
+  <div class="ov-icon">📡</div>
+  <div class="ov-title">INTERFERENCIA DETECTADA</div>
+  <div class="ov-body" id="ov-f-body"></div>
+  <button class="btn red" style="max-width:320px" onclick="retryQ()">REAJUSTAR SEÑAL 🔄</button>
+</div>
+<div class="overlay ov-motiv" id="ov-motiv">
+  <div class="ov-icon" id="m-icon">🚀</div>
+  <div class="ov-title" id="m-title">¡EXPLORADOR/A!</div>
+  <div class="ov-body" id="m-body"></div>
+  <button class="btn gold" style="max-width:320px" onclick="closeMotiv()">¡REANUDAR MISIÓN! 🌌</button>
+</div>
+
+<script>
+// ═══ STARS ═══
+(function(){
+  const bg=document.getElementById('stars-bg');
+  // nebulas
+  [[200,100,'#9b30ff'],[600,400,'#3a0080'],[100,500,'#0a0050'],[500,200,'#1a0060']].forEach(([x,y,c])=>{
+    const n=document.createElement('div');n.className='nebula';
+    Object.assign(n.style,{width:'300px',height:'300px',left:x+'px',top:y+'px',background:c,animationDuration:(15+Math.random()*15)+'s',animationDelay:(-Math.random()*10)+'s'});
+    bg.appendChild(n);
+  });
+  // stars
+  for(let i=0;i<180;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2.5+.5;
+    Object.assign(s.style,{
+      width:sz+'px',height:sz+'px',
+      left:Math.random()*100+'vw',top:Math.random()*100+'vh',
+      '--dur':(2+Math.random()*4)+'s','--delay':(-Math.random()*4)+'s',
+      opacity:Math.random()*.6+.2
+    });
+    bg.appendChild(s);
+  }
+})();
+
+// ═══ DATA ═══
+const QUESTIONS_RAW = [
+  {q:"¿Qué estudia la fonología?",opts:["La producción física de los sonidos","La percepción auditiva del sonido","La función de los sonidos en el significado","El aparato fonador"],ans:2,exp:"La fonología estudia para qué sirven los sonidos — cómo distinguen significados. No le interesa el sonido físico, sino su función mental en el idioma.",hint:"Piensa: ¿estudia el sonido como objeto físico o como función dentro del idioma?"},
+  {q:"¿Por qué se considera abstracta la fonología?",opts:["Porque estudia ondas sonoras","Porque analiza sonidos físicos","Porque se centra en el significado que distingue los sonidos","Porque estudia la audición humana"],ans:2,exp:"Es abstracta porque no estudia el sonido físico, sino la función mental que cumple para diferenciar palabras. Trabaja en el plano de la lengua, no del habla.",hint:"Lo abstracto se opone a lo físico. Si la fonética es física, ¿la fonología qué sería?"},
+  {q:"¿Qué estudia la fonética?",opts:["El valor distintivo de los sonidos","La función gramatical de las palabras","La realización y percepción de los sonidos del habla","El significado del lenguaje"],ans:2,exp:"La fonética estudia cómo se producen, transmiten y perciben los sonidos reales del habla. Es la parte física y concreta del estudio de los sonidos.",hint:"¿Cuál opción habla de sonidos reales y concretos? La fonética trabaja con lo físico."},
+  {q:"¿Cuál es la principal diferencia entre fonética y fonología?",opts:["La fonética es abstracta y la fonología física","La fonología es física y la fonética articulatoria","La fonología es abstracta y la fonética es física","Ambas estudian lo mismo"],ans:2,exp:"La fonología trabaja con conceptos abstractos (¿para qué sirve el sonido?) y la fonética con sonidos reales y concretos (¿cómo se produce el sonido?).",hint:"Una estudia el concepto mental del sonido, la otra estudia el sonido real. ¿Cuál es cuál?"},
+  {q:"¿Qué es un fonema?",opts:["Una letra del alfabeto","Una unidad mínima de la lengua oral con valor distintivo","Un sonido sin función lingüística","Un rasgo articulatorio"],ans:1,exp:"El fonema es la unidad mínima de la fonología, una imagen mental del sonido con valor distintivo: cambia un fonema y cambia el significado (pata → bata).",hint:"Piensa en 'pata' y 'bata'. Cambia un solo elemento mínimo. ¿Cómo se llama esa unidad?"},
+  {q:"¿Cuál de los siguientes ejemplos demuestra el valor distintivo del fonema?",opts:["sol – sol","mesa – mesas","masa – casa – tasa","cantar – cantando"],ans:2,exp:"En 'masa, casa, tasa' solo cambia un fonema en la misma posición y el significado cambia completamente. Eso es el valor distintivo del fonema en acción.",hint:"Busca el grupo donde un pequeño cambio de un sonido crea palabras con significados completamente distintos."},
+  {q:"¿Cómo se representan los fonemas para diferenciarlos de las letras?",opts:["Entre comillas","Entre paréntesis","Entre barras","En cursiva"],ans:2,exp:"Los fonemas se escriben entre barras oblicuas: /a/, /b/, /p/. Los fonos (unidad de la fonética) se escriben entre corchetes: [a], [b], [p].",hint:"Es una convención especial. ¿Cuál de estos signos de puntuación / se usa en lingüística?"},
+  {q:"¿Qué son los rasgos distintivos?",opts:["Letras que forman palabras","Elementos gráficos del idioma","Características articulatorias que diferencian fonemas","Reglas ortográficas"],ans:2,exp:"Los rasgos distintivos son características de cómo articulamos los sonidos (punto, modo, sonoridad) que permiten diferenciar un fonema de otro.",hint:"Piensa en /p/ y /b/. ¿Qué cambia físicamente al pronunciarlos? Eso tiene un nombre."},
+  {q:"¿Qué rasgo distintivo diferencia a /p/ de /b/?",opts:["El lugar de articulación","El modo de articulación","La sonoridad","La nasalidad"],ans:2,exp:"Ambas son bilabiales (mismo punto) y oclusivas (mismo modo). La única diferencia es la sonoridad: /b/ vibra las cuerdas vocales (sonora), /p/ no (sorda).",hint:"Pon la mano en tu garganta y pronuncia /p/ y /b/. ¿Sientes vibración en una y no en la otra?"},
+  {q:"¿Cuál de los siguientes fonemas es sonoro?",opts:["/p/","/t/","/k/","/b/"],ans:3,exp:"/b/ es sonoro porque al pronunciarlo vibran las cuerdas vocales. /p/, /t/ y /k/ son sordos — no producen vibración en las cuerdas.",hint:"Pon los dedos en tu garganta. El sonoro es el que hace vibrar las cuerdas. ¿Cuál lo hace?"},
+  {q:"¿Qué fonemas se producen sin obstáculos en el canal fonador?",opts:["Consonánticos","Oclusivos","Nasales","Vocálicos"],ans:3,exp:"Los fonemas vocálicos (/a/, /e/, /i/, /o/, /u/) se producen sin ningún obstáculo en el paso del aire. Las consonantes siempre tienen algún obstáculo.",hint:"Pronuncia /a/ y luego /p/. ¿En cuál hay una barrera del aire? ¿Y en cuál sale libremente?"},
+  {q:"¿Cuántos fonemas vocálicos tiene el castellano?",opts:["Tres","Cuatro","Cinco","Seis"],ans:2,exp:"El castellano tiene cinco fonemas vocálicos: /a/, /e/, /i/, /o/, /u/. ¡Las cinco vocales que conocemos!",hint:"Cuenta las vocales del español: a, e, i, o, u... ¿cuántas son?"},
+  {q:"¿Qué son los elementos segmentales?",opts:["Rasgos que afectan a toda la oración","Sonidos individuales dentro de una palabra","Variaciones de entonación","Pausas del habla"],ans:1,exp:"Los elementos segmentales son los sonidos individuales (fonemas) que se pueden identificar y separar dentro de una palabra: vocales y consonantes.",hint:"'Segmentar' significa dividir en partes. Si separas 'casa' en /k/-/a/-/s/-/a/, ¿cómo se llaman esos sonidos individuales?"},
+  {q:"¿Cuál de los siguientes pertenece a los elementos segmentales?",opts:["Entonación","Acento","Ritmo","Fonema"],ans:3,exp:"El fonema es el elemento segmental por excelencia: es una unidad individual y separable dentro de la cadena de sonidos. El acento y la entonación son suprasegmentales.",hint:"Los segmentales son sonidos individuales que puedes separar. ¿Cuál de estas opciones es una unidad individual y separable?"},
+  {q:"¿Qué son los elementos suprasegmentales?",opts:["Sonidos que se analizan de forma individual","Letras del sistema de escritura","Rasgos que se superponen a los sonidos","Fonemas consonánticos"],ans:2,exp:"'Supra' significa 'por encima'. Los suprasegmentales son rasgos que van encima de los fonemas individuales y afectan grupos de sonidos: acento, entonación y pausas.",hint:"'Supra' significa 'encima de'. ¿Cuál opción describe algo que va 'encima' de los sonidos?"},
+  {q:"¿Cuál de los siguientes es un elemento suprasegmental?",opts:["/a/","/s/","Acento","Fonema"],ans:2,exp:"El acento es suprasegmental: no es un sonido en sí, sino un rasgo que se superpone a las sílabas. /a/, /s/ y el fonema son segmentales.",hint:"/a/ y /s/ son fonemas (segmentales). ¿Cuál de las opciones NO es un sonido individual sino algo que va 'encima' de los sonidos?"},
+  {q:"¿Qué permiten los elementos suprasegmentales en una frase?",opts:["Cambiar las letras","Modificar la intención o sentido del mensaje","Formar nuevas palabras","Eliminar fonemas"],ans:1,exp:"El acento, la entonación y las pausas permiten cambiar la intención sin cambiar las palabras. Ejemplo: '¿Vienes?' vs 'Vienes.' vs '¡Vienes!'.",hint:"Imagina decir 'sí claro' con tono amable y con ironía. Las palabras son las mismas, ¿pero qué cambia?"},
+  {q:"¿Por qué una misma frase puede tener distinto sentido al decirse?",opts:["Por el cambio de grafemas","Por el uso de distintos fonemas","Por la presencia de elementos suprasegmentales","Por la ortografía"],ans:2,exp:"Una misma frase puede ser pregunta, afirmación, orden o ironía dependiendo de la entonación, el acento y las pausas — todos elementos suprasegmentales.",hint:"'No te quiero' vs 'No, te quiero'. Los fonemas son los mismos. ¿Qué elemento cambia el significado?"},
+  {q:"¿Qué estudia la fonética articulatoria?",opts:["La función del sonido en el significado","La escritura de los sonidos","La producción de los sonidos mediante el aparato fonador","La clasificación de palabras"],ans:2,exp:"La fonética articulatoria estudia cómo el aparato fonador (lengua, labios, cuerdas vocales, etc.) produce los sonidos del habla. Se centra en el emisor.",hint:"'Articulatoria' viene de 'articular'. ¿Cuál opción habla de producir sonidos con el cuerpo?"},
+  {q:"¿Cuál es la función principal del aparato fonador según la fonética?",opts:["Interpretar significados","Producir y transmitir los sonidos del habla","Clasificar palabras","Estudiar la gramática"],ans:1,exp:"El aparato fonador (laringe, cuerdas vocales, boca, etc.) tiene como función principal producir y transmitir los sonidos del habla.",hint:"El 'aparato fonador' incluye la laringe, la boca y los labios. ¿Para qué usamos todo eso al hablar?"},
+];
+
+const MOTIVATIONALS = [
+  {icon:'🌌',title:'¡El universo confía en ti!',body:'Los grandes exploradores no se rinden. Tómate un momento, respira el aire galáctico y vuelve a leer la transmisión con calma. ¡Tú tienes la respuesta!'},
+  {icon:'🛸',title:'¡Reajusta tu frecuencia!',body:'Hasta los mejores pilotos estelares necesitan recalibrar. Analiza cada opción despacio y descarta las que no coincidan. ¡Tú puedes!'},
+  {icon:'⭐',title:'¡Una supernova de inspiración!',body:'Los mejores descubrimientos del cosmos llegaron con calma y análisis. ¡Relee la pregunta y confía en tu entrenamiento galáctico!'},
+  {icon:'🚀',title:'¡La nave sigue en órbita!',body:'El tiempo avanza, pero tú tienes el control de la misión. Lee bien cada señal y confía en ti. ¡La galaxia te necesita!'},
+  {icon:'🌠',title:'¡Casi alcanzas las estrellas!',body:'Cada respuesta correcta te acerca más a completar la misión. ¡No te rindas ahora, explorador/a!'},
+];
+
+const ADMIN_PASS = "hmle12345";
+const TOTAL_TIME = 600;
+const MOTIV_INTERVAL = 28;
+const FAST_THRESHOLD = 4;
+const SLOW_THRESHOLD = 50;
+
+// ═══ STATE ═══
+let studentName='', questions=[], currentIdx=0, score=0;
+let timerSecs=TOTAL_TIME, timerInterval=null, motivInterval=null;
+let qStartTime=0, firstTry=true;
+let currentRecord=null;
+
+function goTo(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pad(n){return String(n).padStart(2,'0');}
+
+// ═══ PARTICLES ═══
+function spawnParticles(color){
+  const c=document.getElementById('particles');
+  for(let i=0;i<22;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.style.cssText=`background:${color};width:7px;height:7px;left:${Math.random()*100}vw;top:${Math.random()*100}vh;--tx:${(Math.random()-0.5)*200}px;--ty:${(Math.random()-0.5)*200}px`;
+    c.appendChild(p);setTimeout(()=>p.remove(),1600);
+  }
+}
+
+// ═══ ADMIN ═══
+function showAdminLogin(){goTo('screen-admin-login');document.getElementById('input-admin-pass').value='';document.getElementById('admin-error').style.display='none';}
+function checkAdmin(){
+  if(document.getElementById('input-admin-pass').value===ADMIN_PASS){renderAdmin();goTo('screen-admin');}
+  else document.getElementById('admin-error').style.display='block';
+}
+function getResults(){try{return JSON.parse(sessionStorage.getItem('gfq_results')||'[]');}catch{return[];}}
+function saveResult(r){
+  const d=getResults();d.push(r);sessionStorage.setItem('gfq_results',JSON.stringify(d));
+  // Enviar a Google Sheets
+  fetch('https://script.google.com/macros/s/AKfycbyyBxy7-I6HkK17h29Pw2lB9BifTf7jAtQ0CeBqJZSe7zsxTAqfoh4HqYfDjI3uX8S4PA/exec',{
+    method:'POST',
+    mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      nombre: r.name,
+      nota: r.score,
+      primerIntento: r.firstTryCorrect,
+      necesitóAyuda: r.neededHelp,
+      totalPistas: r.totalHints,
+      muyRápidas: r.fastAnswers,
+      muyLentas: r.slowAnswers,
+      hora: r.time
+    })
+  }).catch(()=>{});
+}
+
+function renderAdmin(){
+  const data=getResults();
+  const sumEl=document.getElementById('admin-summary');
+  const stuEl=document.getElementById('admin-students');
+  if(!data.length){
+    sumEl.innerHTML='';
+    stuEl.innerHTML='<p style="color:#555;text-align:center;padding:40px">📡 Aún no hay tripulantes registrados. Cuando completen la misión, sus datos aparecerán aquí.</p>';
+    return;
+  }
+  const avg=(data.reduce((a,r)=>a+r.score,0)/data.length).toFixed(1);
+  const suspects=data.filter(r=>r.fastAnswers>4||r.slowAnswers>3).length;
+  sumEl.innerHTML=`
+    <div class="admin-stat"><div class="ast-val" style="color:var(--cyan)">${data.length}</div><div class="ast-lbl">TRIPULANTES</div></div>
+    <div class="admin-stat"><div class="ast-val" style="color:var(--p2)">${avg}/20</div><div class="ast-lbl">PROMEDIO</div></div>
+    <div class="admin-stat"><div class="ast-val" style="color:var(--gold)">${data.filter(r=>r.score>=10).length}</div><div class="ast-lbl">APROBARON</div></div>
+    <div class="admin-stat"><div class="ast-val" style="color:var(--red)">${suspects}</div><div class="ast-lbl">REVISAR</div></div>`;
+
+  stuEl.innerHTML=data.map(r=>{
+    const susp=r.fastAnswers>4||r.slowAnswers>3;
+    const scoreColor=r.score>=15?'var(--green)':r.score>=10?'var(--gold)':'var(--red)';
+    return `<div class="student-card">
+      <div class="sc-name">👤 ${r.name} <span class="tag ${susp?'bad':'ok'}" style="margin-left:10px">${susp?'⚠️ REVISAR':'✅ OK'}</span></div>
+      <div class="sc-stats">
+        <div class="sc-stat"><div class="sv" style="color:${scoreColor}">${r.score}/20</div><div class="sl">NOTA</div></div>
+        <div class="sc-stat"><div class="sv" style="color:var(--green)">${r.firstTryCorrect}</div><div class="sl">1er INTENTO ✅</div></div>
+        <div class="sc-stat"><div class="sv" style="color:var(--gold)">${r.neededHelp}</div><div class="sl">NECESITÓ AYUDA</div></div>
+        <div class="sc-stat"><div class="sv" style="color:#aaa">${r.totalHints}</div><div class="sl">TOTAL PISTAS</div></div>
+        <div class="sc-stat"><div class="sv" style="color:var(--red)">${r.fastAnswers}</div><div class="sl">MUY RÁPIDAS ⚡</div></div>
+        <div class="sc-stat"><div class="sv" style="color:var(--gold)">${r.slowAnswers}</div><div class="sl">MUY LENTAS 🐢</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══ FLOW ═══
+function startWithName(){
+  const name=document.getElementById('input-name').value.trim();
+  if(!name||name.split(' ').filter(Boolean).length<2){
+    document.getElementById('input-name').style.animation='shake .4s ease';
+    setTimeout(()=>document.getElementById('input-name').style.animation='',400);
+    alert('⚠️ Debes ingresar tu nombre completo (nombres y apellidos). El sistema galáctico no acepta apodos ni nombres incompletos.');
+    return;
+  }
+  studentName=name;
+  goTo('screen-warning');
+}
+
+function startQuiz(){
+  questions=shuffle(QUESTIONS_RAW).map(q=>{
+    const si=q.opts.map((_,i)=>i),sh=shuffle(si);
+    return{...q,opts:sh.map(i=>q.opts[i]),ans:sh.indexOf(q.ans)};
+  });
+  currentIdx=0;score=0;timerSecs=TOTAL_TIME;
+  currentRecord={name:studentName,score:0,firstTryCorrect:0,neededHelp:0,totalHints:0,fastAnswers:0,slowAnswers:0,time:new Date().toLocaleTimeString(),questionDetails:questions.map(q=>({qText:q.q,firstTry:true,attempts:0,hints:0,timeSecs:0,_helpCounted:false}))};
+  document.getElementById('q-student').textContent=`🛸 TRIPULANTE: ${studentName.toUpperCase()}`;
+  goTo('screen-quiz');
+  renderQuestion();
+  timerInterval=setInterval(()=>{timerSecs--;updateTimer();if(timerSecs<=0){clearInterval(timerInterval);clearInterval(motivInterval);endQuiz(true);}},1000);
+}
+
+function updateTimer(){
+  const el=document.getElementById('timer');
+  el.textContent=`${pad(Math.floor(timerSecs/60))}:${pad(timerSecs%60)}`;
+  el.className='timer-wrap'+(timerSecs<=60?' danger':timerSecs<=120?' warn':'');
+}
+
+function renderQuestion(){
+  const q=questions[currentIdx];
+  document.getElementById('hud-q').textContent=`SEÑAL ${currentIdx+1} / 20`;
+  document.getElementById('q-tag').textContent=`📡 TRANSMISIÓN #${currentIdx+1}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('hud-score').textContent=`⭐ ${score} PTS`;
+  document.getElementById('progress-fill').style.width=(currentIdx/20*100)+'%';
+  const opts=document.getElementById('options');opts.innerHTML='';
+  const labels=['A','B','C','D'];
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');btn.className='option-btn';
+    btn.innerHTML=`<span class="opt-lbl">${labels[i]}</span><span>${o}</span>`;
+    btn.onclick=()=>handleAnswer(i);
+    opts.appendChild(btn);
+  });
+  qStartTime=Date.now();firstTry=true;
+  clearInterval(motivInterval);
+  motivInterval=setInterval(()=>showMotiv(),MOTIV_INTERVAL*1000);
+}
+
+function handleAnswer(chosen){
+  clearInterval(motivInterval);
+  const q=questions[currentIdx];
+  const detail=currentRecord.questionDetails[currentIdx];
+  const elapsed=Math.round((Date.now()-qStartTime)/1000);
+  detail.attempts++;detail.timeSecs+=elapsed;
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+
+  if(chosen===q.ans){
+    if(detail.attempts===1){score++;currentRecord.firstTryCorrect++;detail.firstTry=true;}
+    else detail.firstTry=false;
+    if(elapsed<FAST_THRESHOLD&&detail.attempts===1)currentRecord.fastAnswers++;
+    if(elapsed>SLOW_THRESHOLD)currentRecord.slowAnswers++;
+    spawnParticles('#9b30ff');
+    const titles=['¡SEÑAL CORRECTA! 🌟','¡TRANSMISIÓN EXITOSA! ⭐','¡FRECUENCIA PERFECTA! 💜','¡CÓDIGO DESCIFRADO! 🛸'];
+    document.getElementById('ov-s-title').textContent=titles[Math.floor(Math.random()*titles.length)];
+    document.getElementById('ov-s-body').innerHTML=`<strong style="color:var(--green)">¿Por qué es correcto?</strong><br><br>${q.exp}`;
+    document.getElementById('ov-success').className='overlay ov-success active';
+  } else {
+    detail.firstTry=false;detail.hints++;currentRecord.totalHints++;
+    if(!detail._helpCounted){currentRecord.neededHelp++;detail._helpCounted=true;}
+    spawnParticles('#ff4d6d');
+    document.getElementById('ov-f-body').innerHTML=`<strong style="color:var(--gold)">🛸 Pista de navegación:</strong><br><br>${q.hint}<br><br><em style="color:#666;font-size:.82rem">Vuelve a analizar las opciones. ¡Tú puedes!</em>`;
+    document.getElementById('ov-fail').className='overlay ov-fail active';
+  }
+  qStartTime=Date.now();
+}
+
+function showMotiv(){
+  clearInterval(motivInterval);
+  const m=MOTIVATIONALS[Math.floor(Math.random()*MOTIVATIONALS.length)];
+  document.getElementById('m-icon').textContent=m.icon;
+  document.getElementById('m-title').textContent=m.title;
+  document.getElementById('m-body').textContent=m.body;
+  document.getElementById('ov-motiv').className='overlay ov-motiv active';
+}
+function closeMotiv(){
+  document.getElementById('ov-motiv').className='overlay ov-motiv';
+  motivInterval=setInterval(()=>showMotiv(),MOTIV_INTERVAL*1000);
+}
+
+function nextQuestion(){
+  document.getElementById('ov-success').className='overlay ov-success';
+  currentIdx++;
+  if(currentIdx>=20)endQuiz(false);
+  else renderQuestion();
+}
+function retryQ(){
+  document.getElementById('ov-fail').className='overlay ov-fail';
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=false);
+  qStartTime=Date.now();
+  motivInterval=setInterval(()=>showMotiv(),MOTIV_INTERVAL*1000);
+}
+
+function endQuiz(timeUp){
+  clearInterval(timerInterval);clearInterval(motivInterval);
+  document.querySelectorAll('.overlay').forEach(o=>o.className=o.className.split(' active')[0]);
+  currentRecord.score=score;
+  saveResult(currentRecord);
+  document.getElementById('result-score').textContent=`${score}/20`;
+  let msg='',badges='';
+  if(timeUp)msg+='⏱️ <strong>¡El tiempo de la misión se agotó!</strong><br><br>';
+  if(score>=18){msg+='🌌 ¡Misión completada con honores! Eres una exploradora galáctica de élite.';badges='<span class="result-badge" style="background:rgba(155,48,255,.15);color:var(--p2);border-color:var(--p2)">🌟 EXPLORADORA DE ÉLITE</span>';}
+  else if(score>=15){msg+='⭐ ¡Excelente misión! Tu conocimiento fonológico es sólido y poderoso.';badges='<span class="result-badge" style="background:rgba(72,202,228,.1);color:var(--cyan);border-color:var(--cyan)">🛸 PILOTO ESTELAR</span>';}
+  else if(score>=10){msg+='💫 ¡Buena misión! Hay sectores del universo que aún puedes explorar mejor.';badges='<span class="result-badge" style="background:rgba(255,214,10,.1);color:var(--gold);border-color:var(--gold)">⭐ CADETE ESPACIAL</span>';}
+  else{msg+='🔴 La misión reveló zonas de mejora. ¡El universo fonológico te espera de regreso!';badges='<span class="result-badge" style="background:rgba(255,77,109,.1);color:var(--red);border-color:var(--red)">📡 ENTRENAMIENTO REQUERIDO</span>';}
+  document.getElementById('result-msg').innerHTML=msg;
+  document.getElementById('result-badges').innerHTML=badges;
+  goTo('screen-results');
+}
+
+// Enter key support
+document.getElementById('input-name').addEventListener('keydown',e=>{if(e.key==='Enter')startWithName();});
+document.getElementById('input-admin-pass').addEventListener('keydown',e=>{if(e.key==='Enter')checkAdmin();});
+</script>
+</body>
+</html>
