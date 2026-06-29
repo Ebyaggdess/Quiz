@@ -384,7 +384,7 @@ function getResults(){try{return JSON.parse(sessionStorage.getItem('gfq_results'
 function saveResult(r){
   const d=getResults();d.push(r);sessionStorage.setItem('gfq_results',JSON.stringify(d));
   // Enviar a Google Sheets
-  fetch('https://script.google.com/macros/s/AKfycbyyBxy7-I6HkK17h29Pw2lB9BifTf7jAtQ0CeBqJZSe7zsxTAqfoh4HqYfDjI3uX8S4PA/exec',{
+  fetch('https://script.google.com/macros/s/AKfycbxS3QXm_Gu3uwhqlCyaqMm4YM3Rms7tpJM7awPwYxonXIEGjDz08zvPsBDgDOBqzMYL/exec',{
     method:'POST',
     mode:'no-cors',
     headers:{'Content-Type':'application/json'},
